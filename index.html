@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>คุณฟ้า - Income & Expense Tracker</title>
+  <!-- SEO Tags -->
+  <meta name="description" content="ระบบบันทึกรายรับ-รายจ่ายคุณฟ้า ช่วยจัดการการเงินส่วนบุคคลอย่างเป็นระบบ สรุปยอดเรียลไทม์ วิเคราะห์ด้วยกราฟ และส่งออกข้อมูลเป็น CSV">
+  <meta name="author" content="Khun Fah Finance">
+  
+  <!-- FontAwesome Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <!-- Chart.js CDN -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <!-- Custom CSS stylesheet -->
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+  <!-- App Header -->
+  <header>
+    <div class="container header-content">
+      <div class="logo-section">
+        <div class="logo-icon">
+          <i class="fas fa-piggy-bank"></i>
+        </div>
+        <div class="logo-text">
+          <h1>คุณฟ้า</h1>
+          <span>Income & Expense Tracker</span>
+        </div>
+      </div>
+      <div class="date-section">
+        <i class="fa-regular fa-calendar-days"></i>
+        <span id="current-date-display">วัน... ที่ ...</span>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Container -->
+  <main class="container">
+    
+    <!-- Real-time Financial Summary Cards -->
+    <section class="summary-grid" id="summary-section">
+      <!-- Total Income Card -->
+      <div class="glass-panel summary-card income-card" id="card-income">
+        <div class="card-header-info">
+          <span class="card-title">รายรับทั้งหมด</span>
+          <div class="card-icon-wrapper">
+            <i class="fas fa-arrow-trend-up"></i>
+          </div>
+        </div>
+        <div class="card-value" id="total-income">฿0.00</div>
+        <div class="card-desc">ยอดเงินเข้าสู่ระบบสะสม</div>
+      </div>
+
+      <!-- Total Expense Card -->
+      <div class="glass-panel summary-card expense-card" id="card-expense">
+        <div class="card-header-info">
+          <span class="card-title">รายจ่ายทั้งหมด</span>
+          <div class="card-icon-wrapper">
+            <i class="fas fa-arrow-trend-down"></i>
+          </div>
+        </div>
+        <div class="card-value" id="total-expense">฿0.00</div>
+        <div class="card-desc">ยอดเงินออกจากระบบสะสม</div>
+      </div>
+
+      <!-- Balance Card -->
+      <div class="glass-panel summary-card balance-card" id="card-balance">
+        <div class="card-header-info">
+          <span class="card-title">คงเหลือสุทธิ</span>
+          <div class="card-icon-wrapper">
+            <i class="fas fa-scale-balanced"></i>
+          </div>
+        </div>
+        <div class="card-value" id="total-balance">฿0.00</div>
+        <div class="card-desc">สภาพคล่องทางการเงินปัจจุบัน</div>
+      </div>
+    </section>
+
+    <!-- Interactive Section Grid -->
+    <div class="main-grid">
+      <!-- Record Entry Form -->
+      <section class="glass-panel" style="padding: 24px;" id="record-form-section">
+        <h2 class="card-title-main">
+          <i class="fas fa-pen-to-square"></i> บันทึกรายการใหม่
+        </h2>
+        
+        <!-- Toggle button group for Income/Expense selection -->
+        <div class="type-toggle-group" id="type-selector">
+          <button type="button" class="toggle-btn active expense-toggle" id="type-expense-btn">
+            <i class="fas fa-arrow-down-long"></i> รายจ่าย
+          </button>
+          <button type="button" class="toggle-btn income-toggle" id="type-income-btn">
+            <i class="fas fa-arrow-up-long"></i> รายรับ
+          </button>
+        </div>
+
+        <form id="tracker-form">
+          <!-- Amount Input -->
+          <div class="form-group">
+            <label for="item-amount" class="form-label">จำนวนเงิน (บาท)</label>
+            <div class="input-icon-wrapper">
+              <i class="fas fa-coins"></i>
+              <input type="number" id="item-amount" class="form-input" placeholder="0.00" step="0.01" min="0.01" required>
+            </div>
+          </div>
+
+          <!-- Category Selector -->
+          <div class="form-group">
+            <label for="item-category" class="form-label">หมวดหมู่</label>
+            <div class="input-icon-wrapper">
+              <i class="fas fa-list"></i>
+              <select id="item-category" class="form-select" required>
+                <!-- Options populated dynamically from JavaScript -->
+              </select>
+            </div>
+          </div>
+
+          <!-- Date Selector -->
+          <div class="form-group">
+            <label for="item-date" class="form-label">วันที่</label>
+            <div class="input-icon-wrapper">
+              <i class="fas fa-calendar-day"></i>
+              <input type="date" id="item-date" class="form-input" required>
+            </div>
+          </div>
+
+          <!-- Note Input -->
+          <div class="form-group">
+            <label for="item-note" class="form-label">บันทึกย่อ (ระบุรายละเอียด)</label>
+            <div class="input-icon-wrapper">
+              <i class="fas fa-comment-dots"></i>
+              <input type="text" id="item-note" class="form-input" placeholder="ระบุบันทึกความทรงจำเพิ่มเติม...">
+            </div>
+          </div>
+
+          <!-- Save Button -->
+          <button type="submit" class="btn btn-primary" id="btn-save-entry">
+            <i class="fas fa-save"></i> บันทึกข้อมูล
+          </button>
+        </form>
+      </section>
+
+      <!-- Expense Analysis Donut Chart -->
+      <section class="glass-panel visual-card" id="analytics-section">
+        <h2 class="card-title-main">
+          <i class="fas fa-chart-pie"></i> วิเคราะห์สัดส่วนรายจ่าย
+        </h2>
+        <div class="chart-wrapper" id="chart-container-wrapper">
+          <canvas id="expenseChart"></canvas>
+        </div>
+      </section>
+    </div>
+
+    <!-- History list section -->
+    <section class="glass-panel history-section" id="history-section">
+      <div class="table-header-controls">
+        <h2 class="card-title-main" style="margin-bottom: 0; border: none; padding-bottom: 0;">
+          <i class="fas fa-clock-rotate-left"></i> ประวัติรายการเดินบัญชี
+        </h2>
+        
+        <!-- Search, filters and export group -->
+        <div class="search-filter-box">
+          <div class="search-wrapper">
+            <i class="fas fa-search"></i>
+            <input type="text" id="table-search" class="search-input" placeholder="ค้นหาหมวดหมู่หรือบันทึกย่อ...">
+          </div>
+          <select id="table-filter" class="filter-select">
+            <option value="all">รายการทั้งหมด</option>
+            <option value="income">เฉพาะรายรับ</option>
+            <option value="expense">เฉพาะรายจ่าย</option>
+          </select>
+        </div>
+
+        <!-- Action tools -->
+        <div class="export-btn-group">
+          <button type="button" class="btn-export" id="btn-export-csv" title="ส่งออกตารางเป็นไฟล์ CSV สำหรับเปิดบน Microsoft Excel">
+            <i class="fas fa-file-csv"></i> ส่งออก CSV
+          </button>
+          <button type="button" class="btn-export btn-danger-outline" id="btn-clear-db" title="ล้างประวัติทั้งหมด">
+            <i class="fas fa-trash-alt"></i> ล้างประวัติทั้งหมด
+          </button>
+        </div>
+      </div>
+
+      <!-- Responsive Table Grid -->
+      <div class="table-container">
+        <table>
+          <thead>
+            <tr>
+              <th style="width: 15%;">วันที่</th>
+              <th style="width: 25%;">หมวดหมู่</th>
+              <th style="width: 35%;">บันทึกย่อ</th>
+              <th style="width: 15%;">จำนวนเงิน</th>
+              <th style="width: 10%; text-align: right;">ลบ</th>
+            </tr>
+          </thead>
+          <tbody id="transaction-tbody">
+            <!-- Table content populated dynamically from JavaScript -->
+          </tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <!-- Dynamic Toast Notification popup -->
+  <div class="toast" id="toast">
+    <i class="fas fa-check-circle" id="toast-icon"></i>
+    <span id="toast-text">สำเร็จ! ทำการแก้ไขข้อมูลแล้ว</span>
+  </div>
+
+  <!-- Custom JavaScript logic -->
+  <script src="app.js"></script>
+</body>
+</html>
